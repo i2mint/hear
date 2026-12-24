@@ -71,7 +71,8 @@ class WfSrSerializationTrans:
     # _rw_kwargs = dict(dtype=DFLT_DTYPE, subtype=None, endian=None)
 
     def __init__(self, dtype=DFLT_DTYPE, format=DFLT_FORMAT, subtype=None, endian=None):
-        self._r_kwargs = dict(dtype=dtype, subtype=subtype, endian=endian)
+        # subtype and endian are for writing only: when reading, they're in the header
+        self._r_kwargs = dict(dtype=dtype)
         self._w_kwargs = dict(format=format, subtype=subtype, endian=endian)
 
     def _obj_of_data(self, data):
