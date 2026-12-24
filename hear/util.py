@@ -132,7 +132,7 @@ def num_type_for(num, num_sys="n_bits", target_num_sys="soundfile"):
     >>> num_type_for(16, "n_bits", "soundfile")
     'PCM_16'
     >>> num_type_for(np.array([1.0, 2.0, 3.0]).dtype, "numpy", "soundfile")
-    'PCM_24'
+    'DOUBLE'
 
     Tip: Use with `functools.partial` when you have some fix translation endpoints.
 
@@ -144,7 +144,8 @@ def num_type_for(num, num_sys="n_bits", target_num_sys="soundfile"):
     'float64'
     """
     for d in num_type_synonyms:
-        if num == d[num_sys]:
+        # None marks a system with no such type (and numpy equates None with float64)
+        if d[num_sys] is not None and num == d[num_sys]:
             if target_num_sys in d:
                 return d[target_num_sys]
             else:

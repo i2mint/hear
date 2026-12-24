@@ -236,12 +236,8 @@ class BlocksSearchResult:
                     remove_right_ts_unit * samples_per_ts_unit
                 )
 
-                # sadly array[:-0] is empty (of course) instead of everything so I have to take that case apart
-                # there must be a better way but running out of time
-                if remove_right_ts_unit:
-                    wf = wf[remove_left_sample_unit:-remove_right_sample_unit]
-                else:
-                    wf = wf[remove_left_sample_unit:]
+                # A stop index counted from the start: wf[:-0] would be empty
+                wf = wf[remove_left_sample_unit : len(wf) - remove_right_sample_unit]
                 if len(wf) > 0:
                     wf_bt = current_block_ts + remove_left_ts_unit
                     wf_tt = current_block_ts + wf_len_ts_unit - remove_right_ts_unit
@@ -373,10 +369,20 @@ class ScoopAnnotations:
         self.annots_df = self.annots_df.reset_index(drop=True)
 
     def __getitem__(self, k):
+        """The annotations (as dicts) with ``bt >= k.start`` and ``tt < k.stop``.
+
+        ``k`` must be a slice; a bound that is left out is not applied.
+        """
         if not isinstance(k, slice):
-            k = slice(k)
+            raise TypeError(
+                f"Annotations are selected by a time slice (bt:tt), not {k!r}"
+            )
         df = self.annots_df
-        return df[(df["bt"] >= k.start) & (df["tt"] < k.stop)].to_dict(orient="records")
+        if k.start is not None:
+            df = df[df["bt"] >= k.start]
+        if k.stop is not None:
+            df = df[df["tt"] < k.stop]
+        return df.to_dict(orient="records")
 
 
 # if __name__ == '__main__':

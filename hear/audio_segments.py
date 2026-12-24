@@ -156,6 +156,11 @@ class AffineConverter:
     9.0
     >>> convert.inv(4.5)
     10.0
+
+    From a slope and an intercept (that is, ``slope * val + intercept``):
+
+    >>> AffineConverter.from_slope_and_intercept(slope=2, intercept=3)(10)
+    23.0
     """
 
     def __init__(self, scale=1.0, offset=0.0):
@@ -164,7 +169,7 @@ class AffineConverter:
 
     @classmethod
     def from_slope_and_intercept(cls, slope=1.0, intercept=0.0):
-        cls(offset=-intercept / slope, scale=slope)
+        return cls(offset=-intercept / slope, scale=slope)
 
     def __call__(self, x):
         return (x - self.offset) * self.scale

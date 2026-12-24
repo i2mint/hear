@@ -15,6 +15,7 @@ from dol.trans import add_wrapper_method
 from dol.signatures import Sig, call_forgivingly
 
 
+import numpy as np
 import soundfile as sf
 
 from hear.util import (
@@ -71,10 +72,19 @@ class WfSrSerializationTrans:
     # _rw_kwargs = dict(dtype=DFLT_DTYPE, subtype=None, endian=None)
 
     def __init__(self, dtype=DFLT_DTYPE, format=DFLT_FORMAT, subtype=None, endian=None):
-        self._r_kwargs = dict(dtype=dtype, subtype=subtype, endian=endian)
+        # subtype and endian are for writing only: when reading, they're in the header
+        self._r_kwargs = dict(dtype=dtype)
         self._w_kwargs = dict(format=format, subtype=subtype, endian=endian)
+        # soundfile doesn't scale: 0.5 in a float file is read as the integer 0
+        is_float_file = (subtype or "").upper() in {"FLOAT", "DOUBLE"}
+        self._reading_loses_samples = is_float_file and np.issubdtype(dtype, np.integer)
 
     def _obj_of_data(self, data):
+        if self._reading_loses_samples:
+            raise TypeError(
+                f"A {self._w_kwargs['subtype']} file can't be read as "
+                f"{self._r_kwargs['dtype']}: give a float dtype, such as 'float64'"
+            )
         return sf.read(BytesIO(data), **self._r_kwargs)
 
     def _data_of_obj(self, obj):
