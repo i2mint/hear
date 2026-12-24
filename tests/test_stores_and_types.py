@@ -18,6 +18,21 @@ def test_write_options_do_not_prevent_reading(trans_cls, kwargs):
     np.testing.assert_allclose(trans._obj_of_data(trans._data_of_obj(wf)), wf)
 
 
+@pytest.mark.parametrize("trans_cls", [WavSerializationTrans, WfSerializationTrans])
+def test_int_samples_with_an_int_subtype(trans_cls):
+    trans = trans_cls(assert_sr=100, subtype="PCM_24")  # the default dtype is int16
+    wf = np.array([0, 1000, -2000], dtype="int16")
+    np.testing.assert_array_equal(trans._obj_of_data(trans._data_of_obj(wf)), wf)
+
+
+@pytest.mark.parametrize("subtype", ["FLOAT", "double"])
+def test_a_float_file_is_not_read_as_integers(subtype):
+    trans = WavSerializationTrans(assert_sr=100, subtype=subtype)
+    data = trans._data_of_obj(np.array([0.0, 0.25, -0.5]))
+    with pytest.raises(TypeError, match="float dtype"):
+        trans._obj_of_data(data)
+
+
 @pytest.mark.parametrize(
     "dtype, subtype",
     [
