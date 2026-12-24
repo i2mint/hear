@@ -15,6 +15,7 @@ from dol.trans import add_wrapper_method
 from dol.signatures import Sig, call_forgivingly
 
 
+import numpy as np
 import soundfile as sf
 
 from hear.util import (
@@ -76,7 +77,7 @@ class WfSrSerializationTrans:
         self._w_kwargs = dict(format=format, subtype=subtype, endian=endian)
         # soundfile doesn't scale: 0.5 in a float file is read as the integer 0
         is_float_file = (subtype or "").upper() in {"FLOAT", "DOUBLE"}
-        self._reading_loses_samples = is_float_file and dtype in {"int16", "int32"}
+        self._reading_loses_samples = is_float_file and np.issubdtype(dtype, np.integer)
 
     def _obj_of_data(self, data):
         if self._reading_loses_samples:

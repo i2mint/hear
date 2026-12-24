@@ -25,9 +25,16 @@ def test_int_samples_with_an_int_subtype(trans_cls):
     np.testing.assert_array_equal(trans._obj_of_data(trans._data_of_obj(wf)), wf)
 
 
-@pytest.mark.parametrize("subtype", ["FLOAT", "double"])
-def test_a_float_file_is_not_read_as_integers(subtype):
-    trans = WavSerializationTrans(assert_sr=100, subtype=subtype)
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        dict(subtype="FLOAT"),  # the default dtype is int16
+        dict(subtype="double", dtype="int32"),
+        dict(subtype="FLOAT", dtype=np.int16),
+    ],
+)
+def test_a_float_file_is_not_read_as_integers(kwargs):
+    trans = WavSerializationTrans(assert_sr=100, **kwargs)
     data = trans._data_of_obj(np.array([0.0, 0.25, -0.5]))
     with pytest.raises(TypeError, match="float dtype"):
         trans._obj_of_data(data)
